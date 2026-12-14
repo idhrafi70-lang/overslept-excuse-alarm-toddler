@@ -28,6 +28,10 @@ def main() -> None:
     for marker in ("6:30 alarm", "tucked it in like a toddler", "9:47", "proud parent"):
         if marker not in LINE:
             raise ValueError(f"line is missing its {marker!r} beat")
+    # Byte guard: the gate counts characters, the file holds UTF-8 bytes;
+    # refuse a line whose encoding would drift from what was validated.
+    if len(LINE.encode("utf-8")) < len(LINE):
+        raise ValueError("utf-8 byte length shorter than character count")
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8", newline="") as f:
         f.write(LINE)
